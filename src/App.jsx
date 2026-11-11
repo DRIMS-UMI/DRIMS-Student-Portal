@@ -2,6 +2,8 @@ import React from "react";
 import { BrowserRouter as Router, Routes, Route, Navigate } from "react-router-dom";
 import Layout from "./Layout/Layout";
 import Login from "./pages/0.Auth/Login";
+import ForgotPassword from "./pages/0.Auth/Forgot-password";
+import ResetPassword from "./pages/0.Auth/ResetPassword";
 import Dashboard from "./pages/1.Dashboard/Dashboard";
 import MyProfile from "./pages/2.MyProfile/MyProfile";
 
@@ -54,7 +56,11 @@ function App() {
         
         <Route element={<OrdinaryRoutes />}>
           <Route path="/login" element={<Login />} />
+          <Route path="/forgot-password" element={<ForgotPassword />} />
         </Route>
+
+        {/* Always reachable, even when signed in on this browser: the emailed link must open */}
+        <Route path="/reset-password" element={<ResetPassword />} />
         
         {/* Fallback route */}
         <Route path="*" element={<Navigate to="/" />} />
