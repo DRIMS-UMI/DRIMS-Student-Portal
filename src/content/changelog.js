@@ -8,6 +8,14 @@
 // student can never see notes that disagree with the code they are running.
 export const CHANGELOG = [
   {
+    version: '1.2.9',
+    date: '2026-11-11',
+    notes: [
+      'Forgot your password? Use the new "Forgot password?" link on the sign-in page and enter your registration number to get a reset link by email.',
+      'Reset links work once and expire after 30 minutes. Changing your password signs you out on your other devices.',
+    ],
+  },
+  {
     version: '1.2.7',
     date: '2026-09-28',
     notes: [
