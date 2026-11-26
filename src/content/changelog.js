@@ -8,6 +8,13 @@
 // student can never see notes that disagree with the code they are running.
 export const CHANGELOG = [
   {
+    version: '1.2.10',
+    date: '2026-11-27',
+    notes: [
+      'When you start a support chat without signing in, you now enter your registration number (e.g. 25/MBA/KLA/WKD/465) so the support team knows who you are.',
+    ],
+  },
+  {
     version: '1.2.9',
     date: '2026-11-11',
     notes: [

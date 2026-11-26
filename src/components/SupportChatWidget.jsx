@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { io } from 'socket.io-client';
 import apiRequest, { BASE_API_URL } from '../utils/apiRequestUrl';
-import { FiMessageSquare, FiX, FiSend, FiPaperclip, FiUser, FiMail, FiPhone } from 'react-icons/fi';
+import { FiMessageSquare, FiX, FiSend, FiPaperclip, FiUser, FiMail, FiPhone, FiHash } from 'react-icons/fi';
 import { toast } from 'sonner';
 import { useLocation } from 'react-router-dom';
 
@@ -12,7 +12,7 @@ const SupportChatWidget = () => {
   const [isSupportOnline, setIsSupportOnline] = useState(false);
   const [socket, setSocket] = useState(null);
   
-  const [guestInfo, setGuestInfo] = useState({ name: '', email: '', phone: '' });
+  const [guestInfo, setGuestInfo] = useState({ registrationNumber: '', name: '', email: '', phone: '' });
   const [isRegisteredGuest, setIsRegisteredGuest] = useState(false);
   const [ticketId, setTicketId] = useState(null);
   // Guest-only key proving this browser opened the ticket; sent with every message
@@ -69,10 +69,17 @@ const SupportChatWidget = () => {
       };
 
       if (!token) {
-        if (!guestInfo.name || !guestInfo.email) {
-          toast.error("Name and Email are required");
+        // Loose check only: formats vary (e.g. 25/MBA/KLA/WKD/465, 21/MMSPAM/KLA/MAY/001). The server checks again.
+        const regNo = guestInfo.registrationNumber.toUpperCase().replace(/\s+/g, '');
+        if (!regNo || !guestInfo.name || !guestInfo.email) {
+          toast.error("Registration number, name and email are required");
           return;
         }
+        if (!/^[A-Z0-9-]+(\/[A-Z0-9-]+)+\/\d+$/.test(regNo)) {
+          toast.error("Enter your registration number in the format shown, e.g. 25/MBA/KLA/WKD/465");
+          return;
+        }
+        ticketData.guestRegistrationNumber = regNo;
         ticketData.guestName = guestInfo.name;
         ticketData.guestEmail = guestInfo.email;
         ticketData.guestPhone = guestInfo.phone;
@@ -121,7 +128,10 @@ const SupportChatWidget = () => {
       }]);
 
     } catch (err) {
-      toast.error('Failed to start chat. Please try again later.');
+      // Show the server's reason when it gives one (e.g. a registration number problem)
+      toast.error(err?.response?.status === 400 && err.response.data?.message
+        ? err.response.data.message
+        : 'Failed to start chat. Please try again later.');
       console.error(err);
     } finally {
       setIsSending(false);
@@ -191,6 +201,23 @@ const SupportChatWidget = () => {
                   <p className="text-sm text-gray-600">Please provide your details to start the chat.</p>
                 </div>
                 <form onSubmit={handleStartChat} className="space-y-4">
+                  <div>
+                    <label htmlFor="guest-regno" className="text-xs font-medium text-gray-700 mb-1 block">Registration number *</label>
+                    <div className="relative">
+                      <FiHash className="absolute left-3 top-2.5 text-gray-400" />
+                      <input
+                        id="guest-regno"
+                        type="text" required
+                        autoComplete="off" autoCapitalize="characters" spellCheck={false}
+                        maxLength={40}
+                        aria-describedby="guest-regno-hint"
+                        className="w-full border border-gray-300 rounded-md pl-9 pr-3 py-2 text-sm uppercase focus:outline-none focus:ring-1 focus:ring-blue-500"
+                        value={guestInfo.registrationNumber}
+                        onChange={e => setGuestInfo({ ...guestInfo, registrationNumber: e.target.value.toUpperCase() })}
+                      />
+                    </div>
+                    <p id="guest-regno-hint" className="mt-1 text-xs text-gray-500">e.g. 25/MBA/KLA/WKD/465</p>
+                  </div>
                   <div>
                     <label className="text-xs font-medium text-gray-700 mb-1 block">Name *</label>
                     <div className="relative">
